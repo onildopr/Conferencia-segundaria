@@ -1,38 +1,5 @@
 const { jsPDF } = window.jspdf;
 
-// ================== ACESSO ==================
-// SHA-256 da senha master. Não é pedida de novo só se a página não recarregar:
-// nada é guardado em storage, então todo carregamento/F5 volta para a tela de senha.
-const SENHA_HASH = '1f8e6f11b81913d2e76ce93aedee3bc9d53dab0ff80a29556ab027834b9aad84';
-
-async function sha256Hex(texto) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-$('#gate-form').on('submit', async e => {
-  e.preventDefault();
-  const senha = $('#gate-input').val();
-  let ok = false;
-  try {
-    ok = (await sha256Hex(senha)) === SENHA_HASH;
-  } catch (err) {
-    console.error(err);
-    alert('Este navegador não permite validar a senha. Abra a página por https.');
-    return;
-  }
-
-  if (!ok) {
-    $('#gate-erro').removeClass('d-none');
-    $('#gate-input').val('').focus();
-    return;
-  }
-
-  $('#gate').remove();
-  $('#html').removeClass('d-none');
-  $('#html-input').focus();
-});
-
 // Escapa texto antes de inserir via .html()
 const esc = s => String(s).replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
